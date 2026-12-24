@@ -3,6 +3,7 @@ import GlobeMap from './components/GlobeMap';
 import FlightLine from './components/FlightLine';
 import Itinerary from './components/Itinerary';
 import SantaCam from './components/SantaCam';
+import VisitorCounter from './components/VisitorCounter';
 import { IntelLogEntry } from './types';
 import { CITY_COUNT, getSantaLocation, generateIntelMessage } from './services/trackingService';
 import { formatClock, formatCountdown, formatDay, formatNumber, formatOffset } from './services/format';
@@ -81,6 +82,7 @@ const App: React.FC = () => {
           <p>Tracking begins {returns}</p>
         </main>
         <footer className="signature">Classified // Shahnab</footer>
+        <VisitorCounter />
       </div>
     );
   }
@@ -168,6 +170,8 @@ const App: React.FC = () => {
 
         <footer className="signature">Classified // Shahnab</footer>
       </aside>
+
+      <VisitorCounter />
     </div>
   );
 };

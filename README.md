@@ -36,6 +36,13 @@ back to the North Pole.
 This is a fictional simulation, not a real radar feed. Locations, dispatches,
 delivery counts and sleigh footage are presented for fun.
 
+## Visitor counter
+
+The bottom-left counter uses the free [Abacus](https://abacus.jasoncameron.dev)
+counting API. It counts each browser once, only on the published site, and is
+hidden if the service cannot be reached. Abacus removes a counter that has not
+been accessed for six months.
+
 ## Run locally
 
 Use Node.js 22 to match the deployment workflow.
