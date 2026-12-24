@@ -24,6 +24,8 @@ export const TRACKING_STATIONS: TrackingLocation[] = [
   { name: 'MUMBAI', offset: 5.5, region: 'ASIA', coordinates: [19.0760, 72.8777] },
   { name: 'NEW DELHI', offset: 5.5, region: 'ASIA', coordinates: [28.6139, 77.2090] },
   { name: 'DHAKA', offset: 6, region: 'ASIA', coordinates: [23.8103, 90.4125] },
+  // First of the UTC+7 cities, so Santa reaches Vietnam right at midnight
+  { name: 'HANOI', offset: 7, region: 'ASIA', coordinates: [21.0278, 105.8342] },
   { name: 'BANGKOK', offset: 7, region: 'ASIA', coordinates: [13.7563, 100.5018] },
   { name: 'JAKARTA', offset: 7, region: 'ASIA', coordinates: [-6.2088, 106.8456] },
   { name: 'BEIJING', offset: 8, region: 'ASIA', coordinates: [39.9042, 116.4074] },
