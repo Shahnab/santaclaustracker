@@ -6,6 +6,7 @@ export interface IntelLogEntry {
 
 export interface TrackingLocation {
   name: string;
+  country: string;
   offset: number; // UTC Offset
   region: string;
   coordinates: [number, number]; // Lat, Lon

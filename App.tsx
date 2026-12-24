@@ -5,8 +5,8 @@ import Itinerary from './components/Itinerary';
 import SantaCam from './components/SantaCam';
 import VisitorCounter from './components/VisitorCounter';
 import { IntelLogEntry } from './types';
-import { CITY_COUNT, getSantaLocation, generateIntelMessage } from './services/trackingService';
-import { formatClock, formatCountdown, formatDay, formatNumber, formatOffset } from './services/format';
+import { COUNTRY_COUNT, getSantaLocation, generateIntelMessage } from './services/trackingService';
+import { formatClock, formatCountdown, formatDay, formatNumber, formatOffset, formatPlace, countryOf, isLongName } from './services/format';
 
 const SPEED_OF_SOUND_KMH = 1225;
 const HOUR = 3600000;
@@ -40,7 +40,6 @@ const App: React.FC = () => {
 
   const santa = useMemo(() => getSantaLocation(now), [now]);
   const { isLive, phase, location, stops, nextIndex, openedCount, closedCount } = santa;
-
   // The log interval reads live values without restarting every second
   const latest = useRef(santa);
   latest.current = santa;
@@ -60,7 +59,7 @@ const App: React.FC = () => {
       push(`arrival-${nextIndex}`, 'SANTA SPOTTED LEAVING THE NORTH POLE');
     } else if (arrived.kind === 'open' || arrived.kind === 'close') {
       const verb = arrived.kind === 'open' ? 'BEGUN' : 'ENDED';
-      push(`arrival-${nextIndex}`, `CHRISTMAS HAS ${verb} IN ${arrived.location.name}`);
+      push(`arrival-${nextIndex}`, `CHRISTMAS HAS ${verb} IN ${formatPlace(arrived.location)}`);
     }
     const loop = setInterval(() => {
       const { location, phase, speedKmh, giftsDelivered } = latest.current;
@@ -98,7 +97,7 @@ const App: React.FC = () => {
       ? 'Christmas has ended in every city'
       : previous.kind === 'open' && phase === 'close'
         ? 'Christmas has begun in every city'
-        : `Christmas has ${previous.kind === 'close' ? 'ended' : 'begun'} in ${previous.location.name.toLowerCase()}`;
+        : `Christmas has ${previous.kind === 'close' ? 'ended' : 'begun'} in ${formatPlace(previous.location)}`;
 
   return (
     <div className={`app phase-${phase}`}>
@@ -110,7 +109,8 @@ const App: React.FC = () => {
           <p className="eyebrow">
             {phase === 'open' ? 'Santa is bringing Christmas to' : phase === 'close' ? 'Santa is closing Christmas in' : 'Santa is flying home to'}
           </p>
-          <h2 aria-live="polite">{location.name}</h2>
+          <h2 aria-live="polite" className={isLongName(location.name) ? 'long' : ''}>{location.name}</h2>
+          {countryOf(location) && <p className="country">{countryOf(location)}</p>}
           <p className="subline">
             <strong>{countdown}</strong>
             {phase === 'home' ? (
@@ -142,8 +142,8 @@ const App: React.FC = () => {
 
         <dl className="stats">
           <Stat label="Gifts delivered" value={formatNumber(santa.giftsDelivered)} />
-          <Stat label="Christmas begun" value={`${openedCount} / ${CITY_COUNT}`} />
-          <Stat label="Christmas ended" value={`${closedCount} / ${CITY_COUNT}`} />
+          <Stat label="Christmas begun" value={`${santa.countriesBegun} / ${COUNTRY_COUNT}`} unit="countries" />
+          <Stat label="Christmas ended" value={`${santa.countriesEnded} / ${COUNTRY_COUNT}`} unit="countries" />
           <Stat label="Distance flown" value={formatNumber(santa.distanceKm)} unit="km" />
           <Stat label="Speed" value={formatNumber(santa.speedKmh)} unit="km/h" />
         </dl>

@@ -16,9 +16,10 @@ the sleigh in flight.
 *Live tracking view, shown at a simulated Christmas time.*
 
 Santa's journey begins when 25 December first arrives at UTC+14. He travels
-west through the cities as Christmas begins, makes a second farewell round as
-the day ends, and returns to the North Pole. His position moves continuously
-along the globe between stops.
+west through 204 cities covering all 195 countries (193 UN members, Vatican
+City and Palestine) as Christmas begins, makes a second farewell round as the
+day ends, and returns to the North Pole. His position moves continuously along
+the globe between stops.
 
 The tracker is live from **24 December, 10:00 UTC** until **26 December,
 12:00 UTC**: the window during which it is Christmas somewhere in the world.

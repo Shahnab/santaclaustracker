@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { CITY_COUNT, ItineraryStop } from '../services/trackingService';
-import { formatClock, formatDay, formatOffset } from '../services/format';
+import { countryOf, formatClock, formatDay, formatOffset } from '../services/format';
 
 const Itinerary = ({ stops, nextIndex }: { stops: ItineraryStop[], nextIndex: number }) => {
   const listRef = useRef<HTMLOListElement>(null);
@@ -25,9 +25,12 @@ const Itinerary = ({ stops, nextIndex }: { stops: ItineraryStop[], nextIndex: nu
           const state = closed ? 'closed' : opened ? 'open' : 'waiting';
           const next = nextIndex === openIndex || nextIndex === closeIndex ? 'next' : '';
           return (
-            <li key={opening.location.name} className={`${state} ${next}`}>
+            <li key={`${opening.location.name} ${opening.location.country}`} className={`${state} ${next}`}>
               <time>{formatClock(visit.time)}<small>{formatDay(visit.time)}</small></time>
-              <span>{opening.location.name.toLowerCase()}<small>{formatOffset(opening.location.offset)}</small></span>
+              <span>
+                {opening.location.name.toLowerCase()}
+                <small>{[countryOf(opening.location), formatOffset(opening.location.offset)].filter(Boolean).join(' · ')}</small>
+              </span>
               <em>{closed ? 'Ended' : opened ? 'Christmas' : 'Waiting'}</em>
             </li>
           );

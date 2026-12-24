@@ -1,5 +1,6 @@
 import React from 'react';
 import { CITY_COUNT, ItineraryStop } from '../services/trackingService';
+import { formatOffset } from '../services/format';
 
 const FlightLine = ({ stops, nextIndex, legProgress }: { stops: ItineraryStop[], nextIndex: number, legProgress: number }) => {
   // The line starts at the first city (index 1) and ends at home
@@ -13,8 +14,9 @@ const FlightLine = ({ stops, nextIndex, legProgress }: { stops: ItineraryStop[],
       <div className="flight-track">
         <div className="flight-open" style={{ width: `${Math.min(santa, turn)}%` }} />
         <div className="flight-close" style={{ left: `${turn}%`, width: `${Math.max(0, santa - turn)}%` }} />
-        {stops.slice(1).map((stop, i) => (
-          <i key={i} className={i + 1 < nextIndex ? stop.kind : ''} style={{ left: `${percent(i + 1)}%` }} title={stop.location.name} />
+        {stops.slice(1).map((stop, i) => stop.location.offset !== stops[i].location.offset && (
+          // One tick per timezone; a tick for all 204 cities would merge into a solid bar
+          <i key={i} className={i + 1 < nextIndex ? stop.kind : ''} style={{ left: `${percent(i + 1)}%` }} title={formatOffset(stop.location.offset)} />
         ))}
         <b style={{ left: `${santa}%` }} />
       </div>

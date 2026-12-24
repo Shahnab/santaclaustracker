@@ -1,4 +1,15 @@
+import { TrackingLocation } from '../types';
+
 const pad = (value: number) => value.toString().padStart(2, '0');
+
+// The country to show beside a city, blank when they share a name (Singapore, Monaco)
+export const countryOf = ({ name, country }: TrackingLocation) => country.toUpperCase() === name ? '' : country;
+
+export const formatPlace = (location: TrackingLocation) =>
+  [location.name, countryOf(location).toUpperCase()].filter(Boolean).join(', ');
+
+// Names that would overflow the headline at full size
+export const isLongName = (name: string) => name.length > 16 || name.split(' ').some(word => word.length > 8);
 
 // Always UTC by default, so what is shown never depends on the viewer's timezone
 export const formatClock = (time: number, withSeconds = false) =>

@@ -1,44 +1,9 @@
 
 import { TrackingLocation } from '../types';
-
-// Ordered from West to East (-11 to +14) following Christmas as midnight arrives
-// Santa follows the midnight line as it moves westward around Earth
-export const TRACKING_STATIONS: TrackingLocation[] = [
-  { name: 'MIDWAY', offset: -11, region: 'PACIFIC', coordinates: [28.2072, -177.3735] },
-  { name: 'HONOLULU', offset: -10, region: 'PACIFIC', coordinates: [21.3069, -157.8583] },
-  { name: 'ANCHORAGE', offset: -9, region: 'N. AMERICA', coordinates: [61.2181, -149.9003] },
-  { name: 'LOS ANGELES', offset: -8, region: 'N. AMERICA', coordinates: [34.0522, -118.2437] },
-  { name: 'DENVER', offset: -7, region: 'N. AMERICA', coordinates: [39.7392, -104.9903] },
-  { name: 'CHICAGO', offset: -6, region: 'N. AMERICA', coordinates: [41.8781, -87.6298] },
-  { name: 'NEW YORK', offset: -5, region: 'N. AMERICA', coordinates: [40.7128, -74.0060] },
-  { name: 'CARACAS', offset: -4, region: 'S. AMERICA', coordinates: [10.4806, -66.9036] },
-  { name: 'RIO DE JANEIRO', offset: -3, region: 'S. AMERICA', coordinates: [-22.9068, -43.1729] },
-  { name: 'CAPE VERDE', offset: -1, region: 'ATLANTIC', coordinates: [14.9330, -23.5133] },
-  { name: 'LONDON', offset: 0, region: 'EUROPE', coordinates: [51.5074, -0.1278] },
-  { name: 'PARIS', offset: 1, region: 'EUROPE', coordinates: [48.8566, 2.3522] },
-  { name: 'CAIRO', offset: 2, region: 'AFRICA', coordinates: [30.0444, 31.2357] },
-  { name: 'MOSCOW', offset: 3, region: 'RUSSIA', coordinates: [55.7558, 37.6173] },
-  { name: 'NAIROBI', offset: 3, region: 'AFRICA', coordinates: [-1.2864, 36.8172] },
-  { name: 'DUBAI', offset: 4, region: 'MIDDLE EAST', coordinates: [25.2048, 55.2708] },
-  { name: 'TEHRAN', offset: 3.5, region: 'MIDDLE EAST', coordinates: [35.6892, 51.3890] },
-  { name: 'MUMBAI', offset: 5.5, region: 'ASIA', coordinates: [19.0760, 72.8777] },
-  { name: 'NEW DELHI', offset: 5.5, region: 'ASIA', coordinates: [28.6139, 77.2090] },
-  { name: 'DHAKA', offset: 6, region: 'ASIA', coordinates: [23.8103, 90.4125] },
-  // First of the UTC+7 cities, so Santa reaches Vietnam right at midnight
-  { name: 'HANOI', offset: 7, region: 'ASIA', coordinates: [21.0278, 105.8342] },
-  { name: 'BANGKOK', offset: 7, region: 'ASIA', coordinates: [13.7563, 100.5018] },
-  { name: 'JAKARTA', offset: 7, region: 'ASIA', coordinates: [-6.2088, 106.8456] },
-  { name: 'BEIJING', offset: 8, region: 'ASIA', coordinates: [39.9042, 116.4074] },
-  { name: 'TOKYO', offset: 9, region: 'ASIA', coordinates: [35.6762, 139.6503] },
-  { name: 'GUAM', offset: 10, region: 'PACIFIC', coordinates: [13.4443, 144.7937] },
-  { name: 'SYDNEY', offset: 11, region: 'AUSTRALIA', coordinates: [-33.8688, 151.2093] },
-  { name: 'KAMCHATKA', offset: 12, region: 'RUSSIA', coordinates: [56.1327, 159.5314] },
-  { name: 'AUCKLAND', offset: 13, region: 'NEW ZEALAND', coordinates: [-36.8509, 174.7645] },
-  { name: 'KIRITIMATI', offset: 14, region: 'PACIFIC', coordinates: [1.8709, -157.4014] },
-];
+import { TRACKING_STATIONS } from './stations';
 
 const NORTH_POLE_COORDS: [number, number] = [90, 0];
-const NORTH_POLE: TrackingLocation = { name: 'NORTH POLE', region: 'ARCTIC', offset: 0, coordinates: NORTH_POLE_COORDS };
+const NORTH_POLE: TrackingLocation = { name: 'NORTH POLE', country: '', region: 'ARCTIC', offset: 0, coordinates: NORTH_POLE_COORDS };
 
 const HOUR = 60 * 60 * 1000;
 const MINUTE = 60 * 1000;
@@ -54,6 +19,9 @@ export interface ItineraryStop {
 // Sorted East to West (highest offset first), the order in which midnight reaches them
 export const STATIONS_EAST_TO_WEST = [...TRACKING_STATIONS].sort((a, b) => b.offset - a.offset);
 export const CITY_COUNT = STATIONS_EAST_TO_WEST.length;
+
+const countCountries = (stations: TrackingLocation[]) => new Set(stations.map(s => s.country)).size;
+export const COUNTRY_COUNT = countCountries(STATIONS_EAST_TO_WEST);
 
 // The tracker is live only while it is 25 December somewhere on Earth: from 00:00 at UTC+14
 // until the day ends at UTC-12. Santa leaves the North Pole as it starts, brings Christmas to each
@@ -78,11 +46,12 @@ const buildItinerary = (year: number): ItineraryStop[] => {
   // The first city is reached after the flight from the North Pole
   openings[0].time += 30 * MINUTE;
 
-  // The easternmost cities end their day before the first round is over, so those follow just after it
+  // The easternmost cities end their day before the first round is over, so those follow just after it:
+  // 20 minutes to fly back to the first one, then a minute apart
   const lastOpening = openings[openings.length - 1].time;
   const closings: ItineraryStop[] = openings.map((opening, i) => ({
     ...opening,
-    time: Math.max(opening.time + 24 * HOUR, lastOpening + (i + 1) * 20 * MINUTE),
+    time: Math.max(opening.time + 24 * HOUR, lastOpening + (20 + i) * MINUTE),
     kind: 'close'
   }));
 
@@ -157,6 +126,8 @@ export const getSantaLocation = (now: Date = new Date()) => {
   const lastDelivery = stops[CITY_COUNT].time;
   const giftProgress = Math.max(0, Math.min(1, (time - firstDelivery) / (lastDelivery - firstDelivery)));
   const passed = isLive ? nextIndex - 1 : 0;
+  const openedCount = Math.min(passed, CITY_COUNT);
+  const closedCount = Math.max(0, Math.min(passed - CITY_COUNT, CITY_COUNT));
 
   return {
     stops,
@@ -167,8 +138,11 @@ export const getSantaLocation = (now: Date = new Date()) => {
     location,
     coordinates,
     visitedLocations: stops.slice(0, nextIndex).map(stop => stop.location.coordinates),
-    openedCount: Math.min(passed, CITY_COUNT),
-    closedCount: Math.max(0, Math.min(passed - CITY_COUNT, CITY_COUNT)),
+    openedCount,
+    closedCount,
+    // A country has begun at its first city and ended once all of its cities have
+    countriesBegun: countCountries(STATIONS_EAST_TO_WEST.slice(0, openedCount)),
+    countriesEnded: COUNTRY_COUNT - countCountries(STATIONS_EAST_TO_WEST.slice(closedCount)),
     speedKmh,
     distanceKm,
     giftsDelivered: Math.round(TOTAL_GIFTS * giftProgress),

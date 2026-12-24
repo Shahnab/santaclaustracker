@@ -177,8 +177,8 @@ const NextLeg = ({ from, to, color }: { from: LatLon, to: LatLon, color: string 
 const Stations = ({ openedCount, closedCount }: { openedCount: number, closedCount: number }) => (
   <>
     {STATIONS_EAST_TO_WEST.map((station, i) => (
-      <mesh key={station.name} position={toVector(station.coordinates, RADIUS * 1.016)}>
-        <sphereGeometry args={[i < openedCount ? 0.022 : 0.012, 12, 12]} />
+      <mesh key={`${station.name} ${station.country}`} position={toVector(station.coordinates, RADIUS * 1.016)}>
+        <sphereGeometry args={[i < openedCount ? 0.015 : 0.008, 10, 10]} />
         <meshBasicMaterial color={i < closedCount || i >= openedCount ? INK : RED} />
       </mesh>
     ))}
@@ -351,8 +351,8 @@ const Mission = ({ path, openedCount, closedCount, destination, closing }: Extra
       <Stations openedCount={openedCount} closedCount={closedCount} />
       <Surface at={destination.coordinates}>
         <Ring inner={0.048} outer={0.062} color={color} />
-        {/* The name sits on the far side from Santa so the two labels do not collide */}
-        <Label at={destination.coordinates} className={destination.coordinates[0] > santa[0] ? 'city-tag above' : 'city-tag'}>
+        {/* Below the city unless it is well north of Santa, so the two labels do not collide on short hops */}
+        <Label at={destination.coordinates} className={destination.coordinates[0] > santa[0] + 8 ? 'city-tag above' : 'city-tag'}>
           {destination.name.toLowerCase()}
         </Label>
       </Surface>
